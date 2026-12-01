@@ -1,86 +1,94 @@
-import { useState } from "react";
-import {
-  projects,
-  type Project,
-  type ProjectCategory,
-} from "../data/projects";
+import { useEffect, useRef, useState } from "react";
+import { projects, type Project, type ProjectCategory } from "../data/projects";
 import ProjectCard from "./ProjectCard";
 import ProjectModal from "./ProjectModal";
 
 type Filter = "all" | ProjectCategory;
 
+const filters: { label: string; value: Filter }[] = [
+  { label: "Todos", value: "all" },
+  { label: "UX/UI & Desarrollo Web", value: "uxweb" },
+  { label: "Audiovisual & Marketing", value: "media" },
+  { label: "Modelado & Animación 3D", value: "3d" },
+];
+
+const compositions = [
+  { layout: "cover", ids: ["solarium"] },
+  { layout: "duo", ids: ["eyetrace", "uniflow"] },
+  { layout: "spread", ids: ["agrored"] },
+  { layout: "offset", ids: ["synapse", "rinconcito"] },
+  { layout: "plates", ids: ["bancolombia", "arrendamientos", "pistons", "corto"] },
+  { layout: "index", ids: ["blender_anim", "blender_cam", "farallones"] },
+] as const;
+
 function Projects() {
   const [filter, setFilter] = useState<Filter>("all");
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const visible = projects.filter((project) => filter === "all" || project.category === filter);
+  const visibleById = new Map(visible.map((project) => [project.id, project]));
 
-  const [selectedProject, setSelectedProject] =
-    useState<Project | null>(null);
-
-  const filteredProjects =
-    filter === "all"
-      ? projects
-      : projects.filter((project) => project.category === filter);
-
-  const filters: { label: string; value: Filter }[] = [
-    { label: "Todos", value: "all" },
-    { label: "UX/UI & Desarrollo Web", value: "uxweb" },
-    { label: "Audiovisual & Marketing", value: "media" },
-    { label: "Modelado & Animación 3D", value: "3d" },
-  ];
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!grid.current || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        if (!preference.matches) entry.target.classList.add("project-in-view");
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.14 });
+    grid.current.querySelectorAll(".project-card").forEach((project) => observer.observe(project));
+    return () => observer.disconnect();
+  }, [filter]);
 
   return (
-    <section
-      id="proyectos"
-      className="relative z-10 mx-auto max-w-6xl px-6 py-20"
-    >
-      <div className="mb-10 space-y-3 text-center">
-        <span className="text-xs font-bold uppercase tracking-widest text-pink-400">
-          Portafolio Completo
-        </span>
-
-        <h2 className="text-3xl font-bold sm:text-5xl">
-          Proyectos & Casos de Estudio
-        </h2>
-
-        <p className="mx-auto max-w-2xl text-sm text-slate-400 sm:text-base">
-          Explora mis proyectos por categoría y conoce las herramientas,
-          procesos y decisiones detrás de cada propuesta.
-        </p>
+    <section id="proyectos" className="projects shell" aria-labelledby="projects-title">
+      <div className="projects-intro">
+        <h2 id="projects-title">Proyectos</h2>
+        <p>Diseño y desarrollo web, producción audiovisual y experimentación en 3D.</p>
       </div>
-
-      <div className="mb-12 flex flex-wrap justify-center gap-3">
-        {filters.map((item) => {
-          const isActive = filter === item.value;
+      <div className="filters" role="group" aria-label="Filtrar proyectos">
+        {filters.map((item) => (
+          <button key={item.value} type="button" onClick={() => setFilter(item.value)} aria-pressed={filter === item.value} aria-controls="project-grid">
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <p className="sr-only" role="status">{visible.length} proyectos visibles</p>
+      {visible.length === 0 && <p>No hay proyectos en esta categoría.</p>}
+      <div className="project-grid" id="project-grid" ref={grid}>
+        {compositions.map(({ layout, ids }) => {
+          const entries = ids.map((id) => visibleById.get(id)).filter((project) => project !== undefined);
+          if (!entries.length) return null;
 
           return (
-            <button
-              key={item.value}
-              onClick={() => setFilter(item.value)}
-              className={`rounded-full px-5 py-2.5 text-xs font-semibold transition sm:text-sm ${
-                isActive
-                  ? "bg-gradient-to-r from-[#72113a] via-pink-600 to-purple-600 text-white shadow-lg shadow-pink-600/30"
-                  : "glass-card text-slate-300 hover:border-pink-400 hover:text-white"
-              }`}
-            >
-              {item.label}
-            </button>
+            <div key={layout} className="project-composition" data-layout={layout}>
+              {entries.map((project) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  compact={layout === "plates" || layout === "index"}
+                  onClick={(trigger) => {
+                    opener.current = trigger;
+                    setSelectedProject(project);
+                  }}
+                />
+              ))}
+            </div>
           );
         })}
       </div>
-
-      <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-        {filteredProjects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-            onClick={() => setSelectedProject(project)}
-          />
-        ))}
-      </div>
-
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
+      {selectedProject && (
+        <ProjectModal
+          project={selectedProject}
+          onClose={() => {
+            setSelectedProject(null);
+            opener.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
     </section>
   );
 }

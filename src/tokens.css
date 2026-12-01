@@ -1,0 +1,40 @@
+/* Hallmark: custom editorial | portfolio | signature: retrato en capas */
+ /* Critique: El papel cálido permite separar acentos por composición. */
+:root {
+  --paper: #f3eee7;
+  --cream: #e8ded0;
+  --surface: #fffbf6;
+  --ink: #191817;
+  --muted: #5e544e;
+  --border: #c9bdb0;
+  --pink: #e9b6c2;
+  --lilac: #c9b7e8;
+  --sky: #bbdce8;
+  --peach: #edc4ac;
+  --accent: #863c53;
+  --focus: #68344e;
+  --shade: rgb(25 24 23 / 58%);
+  --clear: transparent;
+  --serif: "Bodoni Moda", "Bodoni MT", Georgia, serif;
+  --sans: "DM Sans", "Segoe UI", sans-serif;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --measure: 78rem;
+  --column-gap: clamp(1rem, 4vw, 3.5rem);
+  --out: cubic-bezier(.23, 1, .32, 1);
+  --in-out: cubic-bezier(.65, 0, .35, 1);
+}
+
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("./assets/fonts/bodoni-moda.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("./assets/fonts/dm-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}

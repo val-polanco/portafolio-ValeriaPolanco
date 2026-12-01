@@ -1,65 +1,41 @@
-import { ExternalLink } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
+
+
+
+export function LinkedInLink({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <a className={className} href="https://www.linkedin.com/in/valeria-polanco23280811/" target="_blank" rel="noreferrer">
+      {children} <ArrowUpRight size={16} aria-hidden="true" />
+    </a>
+  );
+}
 
 function Navbar() {
+  const header = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const marker = document.querySelector("#inicio");
+    if (!marker || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      header.current?.toggleAttribute("data-scrolled", !entry.isIntersecting);
+    }, { rootMargin: "-70px 0px -75% 0px" });
+    observer.observe(marker);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <header className="fixed top-5 left-1/2 z-40 w-[94%] max-w-6xl -translate-x-1/2">
-      <nav className="glass-card flex items-center justify-between rounded-full px-6 py-3.5">
-        <a
-          href="#"
-          className="flex items-center gap-2.5 text-xl font-bold tracking-tight"
-        >
-          <span className="h-3 w-3 animate-ping rounded-full bg-gradient-to-tr from-pink-500 via-purple-500 to-blue-500" />
-
-          <span>
-            Valeria<span className="text-pink-500">.</span>polanco
-          </span>
-        </a>
-
-        <div className="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex">
-          <a
-            href="#proyectos"
-            className="transition hover:text-pink-400"
-          >
-            Proyectos
-          </a>
-
-          <a
-            href="#habilidades"
-            className="transition hover:text-purple-400"
-          >
-            Stack & 3D
-          </a>
-
-          <a
-            href="#experiencia"
-            className="transition hover:text-blue-400"
-          >
-            Trayectoria
-          </a>
-
-          <a
-            href="#contacto"
-            className="transition hover:text-pink-400"
-          >
-            Contacto
-          </a>
+    <header className="site-header" ref={header}>
+      <a className="skip-link" href="#contenido">Saltar al contenido</a>
+      <nav className="shell navigation" aria-label="Navegación principal">
+        <a className="wordmark" href="#" aria-label="Valeria Polanco, inicio">Valeria<span>.</span>polanco</a>
+        <div className="nav-links">
+          <a href="#proyectos">Proyectos</a>
+          <a href="#experiencia">Sobre mí</a>
+          <a href="#habilidades">Habilidades</a>
+          <a href="#contacto">Contacto</a>
         </div>
-
-        <div className="flex items-center gap-3">
-          <button className="rounded-full border border-pink-500/40 bg-pink-500/10 px-3.5 py-1.5 text-xs font-bold transition hover:bg-pink-500/30">
-            ES / EN
-          </button>
-
-          <a
-            href="https://www.linkedin.com/in/valeria-polanco23280811/"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#72113a] via-pink-600 to-purple-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-pink-600/30 transition hover:opacity-90 sm:text-sm"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            <span>LinkedIn</span>
-          </a>
-        </div>
+        <LinkedInLink className="nav-social">LinkedIn</LinkedInLink>
       </nav>
     </header>
   );

@@ -1,82 +1,24 @@
+/* Hallmark: custom editorial | portfolio | signature: retrato en capas */
+ /* Critique: El retrato y el nombre comparten el eje editorial; las fichas ceden protagonismo al material real. */
 @import "tailwindcss";
+@import "./tokens.css";
 
-:root {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  background: #050308;
-  color: #f8fafc;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
+html, body { overflow-x: clip; }
+html { scroll-behavior: smooth; scroll-padding-top: 8rem; }
 body {
   margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  overflow-x: hidden;
-  background: #050308;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.55;
 }
+body:has(dialog[open]) { overflow-y: hidden; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .6; }
+a, button { -webkit-tap-highlight-color: var(--clear); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 5px; }
+::selection { color: var(--ink); background: var(--pink); }
 
-#root {
-  min-height: 100vh;
-}
-
-.glass-card {
-  background: rgba(17, 10, 28, 0.6);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(236, 72, 153, 0.16);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.glass-card:hover {
-  border-color: rgba(236, 72, 153, 0.55);
-  box-shadow:
-    0 20px 40px -15px rgba(114, 17, 58, 0.5),
-    0 0 25px -5px rgba(236, 72, 153, 0.3);
-}
-
-.text-gradient {
-  background: linear-gradient(
-    90deg,
-    #f472b6,
-    #a855f7,
-    #3b82f6,
-    #9d174d,
-    #f472b6
-  );
-
-  background-size: 200% auto;
-
-  -webkit-background-clip: text;
-  background-clip: text;
-
-  color: transparent;
-
-  animation: shine 6s linear infinite;
-}
-
-@keyframes shine {
-  to {
-    background-position: 200% center;
-  }
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee {
-  animation: marquee 28s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
